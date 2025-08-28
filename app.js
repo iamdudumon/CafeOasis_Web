@@ -4,9 +4,9 @@ const morgan = require("morgan");
 const path = require("path");
 
 const app = express();
-const PORT = process.env.PORT | 3000;
+const PORT = process.env.PORT || 3000;
 
-const { RedisClient, RedisStore } = require("./src/db/redis_db");
+const { RedisStore } = require("./src/db/redis_db");
 const { swaggerUi, specs } = require("./swagger/swagger");
 
 const authRouter = require("./src/router/auth");

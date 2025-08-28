@@ -1,5 +1,3 @@
-const HOST_ADDR = "localhost:8080";
-
 function openModal() {
 	document.getElementById("emailModal").classList.remove("hidden");
 }
@@ -12,7 +10,7 @@ function closeModal(event) {
 
 function sendEmailRequest() {
 	const email = document.getElementById("email").value;
-	fetch(`http://${HOST_ADDR}/auth/signup/verification-email`, {
+	fetch(`/auth/signup/verification-email`, {
 		method: "post",
 		headers: {
 			"Content-Type": "application/json",
@@ -33,16 +31,13 @@ async function sendEmailVerification(event) {
 	const user_code = document.getElementById("user_code").value;
 
 	try {
-		const response = await fetch(
-			`http://${HOST_ADDR}/auth/signup/verify-email`,
-			{
-				method: "post",
-				headers: {
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify({ email: email, user_code: user_code }),
-			}
-		);
+		const response = await fetch(`/auth/signup/verify-email`, {
+			method: "post",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify({ email: email, user_code: user_code }),
+		});
 
 		if (response.ok) {
 			alert("이메일 인증 코드 일치");

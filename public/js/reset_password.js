@@ -1,10 +1,8 @@
-const HOST_ADDR = "localhost:8080";
-
 function sendEmailRandomUrl() {
 	const email = document.getElementById("email").value;
 	const name = document.getElementById("name").value;
 
-	fetch(`http://${HOST_ADDR}/auth/password/reset-link`, {
+	fetch(`/auth/password/reset-link`, {
 		method: "post",
 		headers: {
 			"Content-Type": "application/json",
@@ -28,20 +26,17 @@ async function sendResetPassword() {
 	const password = document.getElementById("password").value;
 
 	try {
-		const response = await fetch(
-			`http://${HOST_ADDR}/auth/password/new-password`,
-			{
-				method: "post",
-				headers: {
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify({ email: email, password: password }),
-			}
-		);
+		const response = await fetch(`/auth/password/new-password`, {
+			method: "post",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify({ email: email, password: password }),
+		});
 
 		if (response.ok) {
 			alert("패스워드가 성공적으로 변경됐습니다.");
-			window.location.replace(`http://${HOST_ADDR}/auth/login`);
+			window.location.replace(`/auth/login`);
 		} else {
 			alert(data.message);
 		}

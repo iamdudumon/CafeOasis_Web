@@ -1,0 +1,14 @@
+node_modules
+npm-debug.log
+docker-compose.yml
+Dockerfile
+.git
+.gitignore
+.env
+tmp
+logs
+*.log
+coverage
+dist
+build
+swagger_temp
