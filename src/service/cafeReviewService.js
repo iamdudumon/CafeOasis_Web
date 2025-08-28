@@ -53,7 +53,7 @@ const cafeReviewService = {
 				5
 			);
 			const cafeIds = reviews.map((r) => r.cafe_id.toString());
-			const cachedCafes = await CafeCache.getCafesByIds(cafeIds);
+			const cachedCafes = await CafeCache.findByIds(cafeIds);
 
 			const { found: cachedMap, missing: missingIds } = cafeIds.reduce(
 				(result, cafeId, idx) => {
@@ -74,7 +74,7 @@ const cafeReviewService = {
 					map[cafe._id.toString()] = cafe;
 					return map;
 				}, cachedMap);
-				await CafeCache.setCafesByIds(missingIds, cafes);
+					await CafeCache.saveAll(missingIds, cafes);
 			} else cafeMap = cachedMap;
 
 			return reviews.map((review) => {

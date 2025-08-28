@@ -2,7 +2,7 @@ const Cafe = require("../repository/Cafe");
 
 const userService = {
 	isCafeBookmarked(cafeId, email) {
-		return Cafe.findCafeBookmarkByCafeIdAndEmail(cafeId, email).then(
+		return Cafe.findBookmarkByCafeIdAndEmail(cafeId, email).then(
 			(res) => res != null
 		);
 	},

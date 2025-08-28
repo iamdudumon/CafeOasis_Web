@@ -3,11 +3,11 @@ const CafeCache = require("../repository/CafeCache");
 
 const cafeService = {
 	async findCafeDetail(cafeId) {
-		let cafe = await CafeCache.getCafeById(cafeId);
+		let cafe = await CafeCache.findById(cafeId);
 
 		if (!cafe) {
 			cafe = await Cafe.findById(cafeId);
-			CafeCache.setCafeById(cafeId, cafe);
+			CafeCache.save(cafeId, cafe);
 		}
 		return cafe;
 	},

@@ -1,7 +1,7 @@
 const { RedisClient } = require("../db/redis_db");
 
 const CafeCache = {
-	async findyId(id) {
+	async findById(id) {
 		const result = await RedisClient.get(id);
 		return result ? JSON.parse(result) : null;
 	},
