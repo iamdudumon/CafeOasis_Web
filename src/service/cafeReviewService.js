@@ -17,7 +17,7 @@ const cafeReviewService = {
 	async registerCafeReview(cafeId, reviewer, content, starring) {
 		if (!starring || starring < 0 || starring > 5 || !content)
 			throw new Error("Invalid input value");
-		const cafe = await Cafe.findCafeById(cafeId);
+		const cafe = await Cafe.findById(cafeId);
 		if (!cafe) throw new Error("No exist cafe");
 
 		await CafeReview.insertCafeReview(cafeId, reviewer, content, starring);
@@ -69,7 +69,7 @@ const cafeReviewService = {
 			);
 			let cafeMap;
 			if (missingIds.length) {
-				const cafes = await Cafe.findCafesByIds(missingIds);
+				const cafes = await Cafe.findByIds(missingIds);
 				cafeMap = cafes.reduce((map, cafe) => {
 					map[cafe._id.toString()] = cafe;
 					return map;

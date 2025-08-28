@@ -4,7 +4,31 @@ const db = require("../db/mongo_db");
 const Cafe = {
 	collection: "cafes",
 
-	async findCafesByNameOrAddr(target, pageNum, pageSize) {
+	async findById(cafe_id) {
+		const queryJson = { _id: new ObjectId(cafe_id) };
+		const cafe = await db.query(this.collection, "findOne", queryJson, {
+			projection: {
+				bookmark_users: false,
+			},
+		});
+
+		return cafe;
+	},
+
+	async findByIds(cafeIds) {
+		return await db.query(
+			this.collection,
+			"find",
+			{ _id: { $in: cafeIds.map((cafeId) => new ObjectId(cafeId)) } },
+			{
+				projection: {
+					bookmark_users: false,
+				},
+			}
+		);
+	},
+
+	async findByNameOrAddr(target, pageNum, pageSize) {
 		const pipeline = [
 			{
 				$match: {
@@ -32,18 +56,46 @@ const Cafe = {
 		return cafes;
 	},
 
-	async findCafeById(cafe_id) {
-		const queryJson = { _id: new ObjectId(cafe_id) };
-		const cafe = await db.query(this.collection, "findOne", queryJson, {
-			projection: {
-				bookmark_users: false,
-			},
-		});
+	async findBookmarksByEmail(email) {
+		const query = {
+			bookmark_users: email,
+		};
+		const projection = {
+			cafe_name: true,
+			starring: true,
+			address: true,
+		};
 
-		return cafe;
+		return await db.query(this.collection, "find", query, {
+			projection: projection,
+		});
 	},
 
-	findCafeBookmarkByCafeIdAndEmail(cafeId, email) {
+	async findNearbyByCoordinates(lat, lng, radius) {
+		const radiusInMeters = radius * 1000;
+		const pipeline = [
+			{
+				$geoNear: {
+					near: { type: "Point", coordinates: [lng, lat] },
+					distanceField: "distance",
+					maxDistance: radiusInMeters,
+					spherical: true,
+				},
+			},
+			{
+				$project: {
+					cafe_id: true,
+					cafe_name: true,
+					coordinates: "$location.coordinates",
+					address: true,
+				},
+			},
+		];
+
+		return await db.query(this.collection, "aggregate", pipeline);
+	},
+
+	findBookmarkByCafeIdAndEmail(cafeId, email) {
 		const query = {
 			_id: new ObjectId(cafeId),
 			bookmark_users: email,
@@ -83,58 +135,6 @@ const Cafe = {
 				.then(resolve)
 				.catch(reject);
 		});
-	},
-
-	async findBookmarksByEmail(email) {
-		const query = {
-			bookmark_users: email,
-		};
-		const projection = {
-			cafe_name: true,
-			starring: true,
-			address: true,
-		};
-
-		return await db.query(this.collection, "find", query, {
-			projection: projection,
-		});
-	},
-
-	async findCafesByIds(cafeIds) {
-		return await db.query(
-			this.collection,
-			"find",
-			{ _id: { $in: cafeIds.map((cafeId) => new ObjectId(cafeId)) } },
-			{
-				projection: {
-					bookmark_users: false,
-				},
-			}
-		);
-	},
-
-	async findNearbyByCoordinates(lat, lng, radius) {
-		const radiusInMeters = radius * 1000;
-		const pipeline = [
-			{
-				$geoNear: {
-					near: { type: "Point", coordinates: [lng, lat] },
-					distanceField: "distance",
-					maxDistance: radiusInMeters,
-					spherical: true,
-				},
-			},
-			{
-				$project: {
-					cafe_id: true,
-					cafe_name: true,
-					coordinates: "$location.coordinates",
-					address: true,
-				},
-			},
-		];
-
-		return await db.query(this.collection, "aggregate", pipeline);
 	},
 };
 

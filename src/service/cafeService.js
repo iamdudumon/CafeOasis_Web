@@ -6,7 +6,7 @@ const cafeService = {
 		let cafe = await CafeCache.getCafeById(cafeId);
 
 		if (!cafe) {
-			cafe = await Cafe.findCafeById(cafeId);
+			cafe = await Cafe.findById(cafeId);
 			CafeCache.setCafeById(cafeId, cafe);
 		}
 		return cafe;
@@ -14,7 +14,7 @@ const cafeService = {
 
 	async searchCafes(target, pageNum) {
 		// TODO: Validate Target Argument
-		const cafes = await Cafe.findCafesByNameOrAddr(target, pageNum, 10);
+		const cafes = await Cafe.findByNameOrAddr(target, pageNum, 10);
 		return cafes;
 	},
 
