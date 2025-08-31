@@ -7,7 +7,7 @@ const tokenService = {
 		if (!token) return false; // 인증 요청이 없었거나 만료된 경우
 		try {
 			if (token.verified === true && token.type === type) {
-				RandomToken.deleteByEmail(email, type);
+				await RandomToken.deleteByEmail(email, type);
 				return true;
 			}
 			return false;

@@ -123,7 +123,7 @@ const authService = {
 			const token = await RandomToken.findByEmail(email, "signup");
 			if (!token || token.code != userCode) return false;
 
-			RandomToken.save(email, "signup", token.code, true);
+			await RandomToken.updateVerified(email, "signup");
 			return true;
 		} catch (err) {
 			console.error(err);
@@ -137,7 +137,7 @@ const authService = {
 			const token = await RandomToken.findByEmail(email, "passwd-reset");
 			if (!token || token.code != passwordToken) return false;
 
-			RandomToken.save(email, "passwd-reset", token.code, true);
+			await RandomToken.updateVerified(email, "passwd-reset");
 			return true;
 		} catch (err) {
 			console.error(err);
