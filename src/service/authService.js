@@ -45,9 +45,9 @@ const authService = {
 		let user;
 
 		if (userType === "employee") {
-			user = await Employee.getEmployeeByEmail(email);
+			user = await Employee.findByEmail(email);
 		} else {
-			user = await Customer.getCustomerByEmail(email);
+			user = await Customer.findByEmail(email);
 		}
 
 		// user 존재 여부 && 비밀번호 체크 -> 인증
@@ -67,17 +67,22 @@ const authService = {
 
 		try {
 			if (userType === "employee")
-				await Employee.insertEmployee(email, hashed_password, name, phone_no);
-			else
-				await Customer.insertCustomer(
+				await Employee.save({
 					email,
-					hashed_password,
+					password: hashed_password,
+					name,
+					phone_no,
+				});
+			else
+				await Customer.save({
+					email,
+					password: hashed_password,
 					name,
 					phone_no,
 					nickname,
 					age,
-					sex
-				);
+					sex,
+				});
 		} catch (err) {
 			throw new Error("Email already exists");
 		}
@@ -91,13 +96,13 @@ const authService = {
 			if (!res) {
 				// TODO: res에 따른 예외처리
 			}
-			RandomToken.create(email, "signup", verificationCode, false);
+			RandomToken.save(email, "signup", verificationCode);
 		});
 	},
 
 	// 비밀번호 재설정 링크 전송
 	requestPasswordReset(email, name) {
-		Customer.getCustomerByEmail(email).then((user) => {
+		Customer.findByEmail(email).then((user) => {
 			if (!user || user.name !== name) return;
 			const randomToken = generateRandomToken(20);
 			const resetLink = `http://${HOST_ADDR}/auth/password?token=${randomToken}&email=${email}`;
@@ -106,7 +111,7 @@ const authService = {
 				if (!res) {
 					// TODO: res에 따른 예외처리
 				}
-				RandomToken.create(email, "passwd-reset", randomToken, false);
+				RandomToken.save(email, "passwd-reset", randomToken);
 			});
 		});
 	},
@@ -115,10 +120,10 @@ const authService = {
 		if (userCode.length != 8) return false;
 
 		try {
-			const token = await RandomToken.findByEmail(email);
+			const token = await RandomToken.findByEmail(email, "signup");
 			if (!token || token.code != userCode) return false;
 
-			RandomToken.create(email, "signup", token.code, true);
+			RandomToken.save(email, "signup", token.code, true);
 			return true;
 		} catch (err) {
 			console.error(err);
@@ -129,10 +134,10 @@ const authService = {
 	async verifyPasswordResetToken(email, passwordToken) {
 		if (passwordToken.length != 20) return false;
 		try {
-			const token = await RandomToken.findByEmail(email);
+			const token = await RandomToken.findByEmail(email, "passwd-reset");
 			if (!token || token.code != passwordToken) return false;
 
-			RandomToken.create(email, "passwd-reset", token.code, true);
+			RandomToken.save(email, "passwd-reset", token.code, true);
 			return true;
 		} catch (err) {
 			console.error(err);
