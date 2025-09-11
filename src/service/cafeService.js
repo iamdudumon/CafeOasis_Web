@@ -7,7 +7,8 @@ const cafeService = {
 
 		if (!cafe) {
 			cafe = await Cafe.findById(cafeId);
-			CafeCache.save(cafeId, cafe);
+			// Cache only when cafe exists to avoid null dereference
+			if (cafe) await CafeCache.save(cafeId, cafe);
 		}
 		return cafe;
 	},

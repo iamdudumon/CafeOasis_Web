@@ -120,7 +120,7 @@ function loadLikedReviews(pageNum = 0) {
 	isLikedReviewSection = true;
 	sectionTitle.textContent = "내가 좋아요한 리뷰";
 	if (pageNum === 0) {
-		sectionContent.innerHTML =
+		sectionContentElement.innerHTML =
 			"<p class='text-gray-600'>내가 좋아요한 리뷰 데이터를 불러오는 중...</p>";
 	}
 	isLoading = true;
@@ -134,13 +134,13 @@ function loadLikedReviews(pageNum = 0) {
 		})
 		.then(({ data }) => {
 			if (pageNum === 0) {
-				sectionContent.innerHTML = "";
+				sectionContentElement.innerHTML = "";
 			}
 
 			// 불러온 데이터가 없으면 추가 데이터 없음 처리
 			if (data.reviews.length === 0) {
 				if (pageNum === 0) {
-					sectionContent.innerHTML =
+					sectionContentElement.innerHTML =
 						"<p class='text-gray-600'>내가 좋아요한 리뷰가 없습니다.</p>";
 				}
 				hasMoreLikedReviews = false;
@@ -176,12 +176,12 @@ function loadLikedReviews(pageNum = 0) {
 				})
 				.join("");
 
-			sectionContent.innerHTML += newGroups;
+			sectionContentElement.innerHTML += newGroups;
 		})
 		.catch((error) => {
 			console.error(error);
 			if (pageNum === 1) {
-				sectionContent.innerHTML =
+				sectionContentElement.innerHTML =
 					"<p class='text-red-500'>데이터를 불러오는 중 오류가 발생했습니다.</p>";
 			}
 		})

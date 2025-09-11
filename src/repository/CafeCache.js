@@ -15,18 +15,22 @@ const CafeCache = {
 	},
 
 	async save(id, cafe, ttl = 3600) {
-		delete cafe.bookmark_users;
+		if (!cafe) return; // guard null
+		if (cafe.bookmark_users) delete cafe.bookmark_users;
 		await RedisClient.set(id, JSON.stringify(cafe), { EX: ttl });
 	},
 
 	async saveAll(ids, cafes, ttl = 3600) {
-		const keyValues = {};
+		// Ensure TTL applied per key; skip null cafes and mismatched indices safely
+		const multi = RedisClient.multi();
 		cafes.forEach((cafe, idx) => {
-			delete cafe.bookmark_users;
-			keyValues[ids[idx]] = JSON.stringify(cafe);
+			if (!cafe) return;
+			if (cafe.bookmark_users) delete cafe.bookmark_users;
+			const key = ids[idx];
+			if (!key) return;
+			multi.set(key, JSON.stringify(cafe), { EX: ttl });
 		});
-
-		await RedisClient.mSet(keyValues);
+		await multi.exec();
 	},
 };
 

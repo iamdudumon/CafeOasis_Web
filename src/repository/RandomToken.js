@@ -15,14 +15,14 @@ const RandomToken = {
 		await RedisClient.set(key, value, { EX: ttlSec });
 	},
 
-	async updateVerified(email, type) {
+	async findByEmail(email, type) {
 		const key = buildKey(email, type);
 		const result = await RedisClient.get(key);
 
 		return result ? JSON.parse(result) : null;
 	},
 
-	async markVerified(email, type) {
+	async updateVerified(email, type) {
 		const key = buildKey(email, type);
 		const result = await RedisClient.get(key);
 		if (!result) return false;
