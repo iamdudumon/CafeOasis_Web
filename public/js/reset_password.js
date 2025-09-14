@@ -38,7 +38,12 @@ async function sendResetPassword() {
 			alert("패스워드가 성공적으로 변경됐습니다.");
 			window.location.replace(`/auth/login`);
 		} else {
-			alert(data.message);
+			let message = "서버 오류가 발생했습니다.";
+			try {
+				const data = await response.json();
+				if (data && data.message) message = data.message;
+			} catch (e) {}
+			alert(message);
 		}
 	} catch (err) {
 		alert("네트워크 오류, 다시 시도해보세요.");

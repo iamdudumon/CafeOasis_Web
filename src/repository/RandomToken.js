@@ -1,21 +1,43 @@
 const { RedisClient } = require("../db/redis_db");
 
+const buildKey = (email, type) => `token:${type}:${email}`;
+
 const RandomToken = {
-	async create(email, type, token, verified, ttl = 600) {
-		await RedisClient.set(
-			email,
-			JSON.stringify({ type: type, code: token, verified: verified }),
-			{ EX: ttl }
-		);
+	async save(email, type, code, verified = false, ttlSec = 600) {
+		const key = buildKey(email, type);
+		const value = JSON.stringify({
+			type,
+			code,
+			verified,
+			created_at: Date.now(),
+		});
+
+		await RedisClient.set(key, value, { EX: ttlSec });
 	},
 
-	async findByEmail(email) {
-		const result = await RedisClient.get(email);
+	async findByEmail(email, type) {
+		const key = buildKey(email, type);
+		const result = await RedisClient.get(key);
+
 		return result ? JSON.parse(result) : null;
 	},
 
-	async deleteByEmail(email) {
-		await RedisClient.del(email);
+	async updateVerified(email, type) {
+		const key = buildKey(email, type);
+		const result = await RedisClient.get(key);
+		if (!result) return false;
+		const token = JSON.parse(result);
+
+		token.verified = true;
+		await RedisClient.set(key, JSON.stringify(token), { KEEPTTL: true });
+
+		return true;
+	},
+
+	async deleteByEmail(email, type) {
+		const key = buildKey(email, type);
+
+		await RedisClient.del(key);
 	},
 };
 

@@ -1,21 +1,17 @@
-const db = require("../db/mysql_db");
+// src/repository/EmployeeRepo.js
+const User = require("./User");
 
 const Employee = {
-	async getEmployeeByEmail(email) {
-		const sql = "select * from Employee where email = ?";
-		const params = [email];
-		const [employee] = await db.query(sql, params);
-
-		return employee;
+	save(doc) {
+		return User.save({ ...doc, role: "employee" });
 	},
 
-	async insertEmployee(email, password, name, phone_no) {
-		const sql =
-			"insert into Employee(email, password, name, phone_no, registration_date, is_active) \
-                  values(?, ?, ?, ?, ?, ?);";
-		const params = [email, password, name, phone_no, new Date(), 1];
+	findByEmail(email, options = {}) {
+		return User.findByEmailAndRole(email, "employee", options);
+	},
 
-		await db.query(sql, params);
+	updatePassword(email, passwordHash) {
+		return User.updatePassword(email, passwordHash);
 	},
 };
 
