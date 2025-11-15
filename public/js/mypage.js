@@ -19,6 +19,8 @@ function loadSection(section) {
 		loadReviews();
 	} else if (section === "liked-reviews") {
 		loadLikedReviews();
+	} else if (section === "recommendations") {
+		loadRecommendations();
 	}
 }
 
@@ -202,3 +204,58 @@ sectionContentElement.addEventListener("scroll", () => {
 		loadLikedReviews(currentPage);
 	}
 });
+
+// Fetch Recommendations
+function loadRecommendations() {
+	isLikedReviewSection = false;
+	sectionTitle.textContent = "추천 카페";
+	sectionContentElement.innerHTML =
+		"<p class='text-gray-600'>추천 카페를 불러오는 중...</p>";
+
+	fetch(`/users/me/recommendations?limit=20`)
+		.then(async (response) => {
+			if (response.status === 204) {
+				sectionContentElement.innerHTML =
+					"<p class='text-gray-600'>추천 결과가 아직 없어요. 북마크/좋아요/리뷰를 남겨보세요.</p>";
+				return null;
+			}
+			if (!response.ok) throw new Error("Failed to fetch recommendations");
+			return response.json();
+		})
+		.then((payload) => {
+			if (!payload) return;
+			const cafes = payload.data.cafes || [];
+			if (cafes.length === 0) {
+				sectionContentElement.innerHTML =
+					"<p class='text-gray-600'>추천 결과가 아직 없어요. 북마크/좋아요/리뷰를 남겨보세요.</p>";
+				return;
+			}
+
+			sectionContentElement.innerHTML = cafes
+				.map(
+					(cafe) => `
+                    <div class="flex justify-between border-b py-2">
+                        <div>
+                            <a href="/cafes/${
+															cafe._id
+														}" class="text-blue-500 hover:underline">
+                                ${cafe.cafe_name}
+                            </a>
+                            <p class="text-sm text-gray-500">${
+															cafe.address ?? ""
+														}</p>
+                        </div>
+                        <p class="text-sm text-gray-600">평점: ${
+													cafe.starring ?? "-"
+												}</p>
+                    </div>
+                `
+				)
+				.join("");
+		})
+		.catch((error) => {
+			console.error(error);
+			sectionContentElement.innerHTML =
+				"<p class='text-red-500'>추천 데이터를 불러오는 중 오류가 발생했습니다.</p>";
+		});
+}

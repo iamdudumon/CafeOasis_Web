@@ -133,6 +133,73 @@ const CafeReview = {
 
 		return result;
 	},
+
+	// Distinct cafe_ids the user has liked
+	async findDistinctCafeIdsLikedBy(email) {
+		const pipeline = [
+			{ $match: { "like_users.liked_email": email } },
+			{ $group: { _id: "$cafe_id" } },
+		];
+		const rows = await db.query(this.collection, "aggregate", pipeline);
+		return rows.map((r) => r._id.toString());
+	},
+
+	// Distinct cafe_ids the user has reviewed
+	async findDistinctCafeIdsReviewedBy(email) {
+		const pipeline = [
+			{ $match: { reviewer: email } },
+			{ $group: { _id: "$cafe_id" } },
+		];
+		const rows = await db.query(this.collection, "aggregate", pipeline);
+		return rows.map((r) => r._id.toString());
+	},
+
+	// Users who liked any of the given cafeIds
+	async findUsersWhoLikedCafes(cafeIds) {
+		if (!cafeIds || cafeIds.length === 0) return [];
+		const pipeline = [
+			{ $match: { cafe_id: { $in: cafeIds.map((id) => new ObjectId(id)) } } },
+			{ $unwind: "$like_users" },
+			{ $group: { _id: "$like_users.liked_email" } },
+		];
+		const rows = await db.query(this.collection, "aggregate", pipeline);
+		return rows.map((r) => r._id).filter(Boolean);
+	},
+
+	// Count candidate cafes liked by these users
+	async countCafesLikedByUsers(userEmails, limit = 200) {
+		if (!userEmails || userEmails.length === 0) return [];
+		const pipeline = [
+			{ $match: { "like_users.liked_email": { $in: userEmails } } },
+			{ $group: { _id: "$cafe_id", cnt: { $sum: 1 } } },
+			{ $sort: { cnt: -1 } },
+			{ $limit: limit },
+		];
+		return await db.query(this.collection, "aggregate", pipeline);
+	},
+
+	// Users who reviewed any of the given cafeIds
+	async findUsersWhoReviewedCafes(cafeIds) {
+		if (!cafeIds || cafeIds.length === 0) return [];
+		const pipeline = [
+			{ $match: { cafe_id: { $in: cafeIds.map((id) => new ObjectId(id)) } } },
+			{ $group: { _id: "$reviewer" } },
+		];
+		const rows = await db.query(this.collection, "aggregate", pipeline);
+		return rows.map((r) => r._id).filter(Boolean);
+	},
+
+	// Count candidate cafes reviewed by these users
+	async countCafesReviewedByUsers(userEmails, limit = 200) {
+		if (!userEmails || userEmails.length === 0) return [];
+		const pipeline = [
+			{ $match: { reviewer: { $in: userEmails } } },
+			{ $group: { _id: "$cafe_id", cnt: { $sum: 1 } } },
+			{ $sort: { cnt: -1 } },
+			{ $limit: limit },
+		];
+		return await db.query(this.collection, "aggregate", pipeline);
+	},
 };
 
 module.exports = CafeReview;
