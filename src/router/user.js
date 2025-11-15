@@ -41,4 +41,10 @@ router.get(
 	userController.getMyRecommendations
 );
 
+router.get(
+	"/me/summary",
+	authMiddleware.authSession,
+	userController.getMySummary
+);
+
 module.exports = router;

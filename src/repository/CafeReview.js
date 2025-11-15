@@ -62,6 +62,24 @@ const CafeReview = {
 		return result;
 	},
 
+	async countReviewsByReviewer(email) {
+		const pipeline = [
+			{ $match: { reviewer: email } },
+			{ $group: { _id: null, cnt: { $sum: 1 } } },
+		];
+		const rows = await db.query(this.collection, "aggregate", pipeline);
+		return rows.length ? rows[0].cnt : 0;
+	},
+
+	async countLikedReviewsByEmail(email) {
+		const pipeline = [
+			{ $match: { "like_users.liked_email": email } },
+			{ $group: { _id: null, cnt: { $sum: 1 } } },
+		];
+		const rows = await db.query(this.collection, "aggregate", pipeline);
+		return rows.length ? rows[0].cnt : 0;
+	},
+
 	async findReviewsByReviewerEmail(email) {
 		const pipeline = [
 			{

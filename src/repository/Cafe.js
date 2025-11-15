@@ -71,6 +71,12 @@ const Cafe = {
 		});
 	},
 
+	async countBookmarksByEmail(email) {
+		const query = { bookmark_users: email };
+		const result = await db.query(this.collection, "countDocuments", query);
+		return result || 0;
+	},
+
 	async findNearbyByCoordinates(lat, lng, radius) {
 		const radiusInMeters = radius * 1000;
 		const pipeline = [
