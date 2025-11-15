@@ -213,17 +213,11 @@ function loadRecommendations() {
 		"<p class='text-gray-600'>추천 카페를 불러오는 중...</p>";
 
 	fetch(`/users/me/recommendations?limit=20`)
-		.then(async (response) => {
-			if (response.status === 204) {
-				sectionContentElement.innerHTML =
-					"<p class='text-gray-600'>추천 결과가 아직 없어요. 북마크/좋아요/리뷰를 남겨보세요.</p>";
-				return null;
-			}
+		.then((response) => {
 			if (!response.ok) throw new Error("Failed to fetch recommendations");
 			return response.json();
 		})
 		.then((payload) => {
-			if (!payload) return;
 			const cafes = payload.data.cafes || [];
 			if (cafes.length === 0) {
 				sectionContentElement.innerHTML =

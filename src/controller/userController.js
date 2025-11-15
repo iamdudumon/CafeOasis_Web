@@ -90,7 +90,9 @@ const userController = {
 		try {
 			const cafes = await recommendationService.findForUser(email, { limit });
 			if (!cafes || cafes.length === 0)
-				return res.status(204).json({ message: "NO RECOMMENDATIONS" });
+				return res
+					.status(200)
+					.json({ message: "NO RECOMMENDATIONS", data: { cafes: [] } });
 			return res.status(200).json({ message: "", data: { cafes } });
 		} catch (err) {
 			console.error(err);
