@@ -1,8 +1,6 @@
 const bcrypt = require("bcrypt");
 const { DynamicPool } = require("node-worker-threads-pool");
 
-const dotenv = require("dotenv");
-dotenv.config();
 const HOST_ADDR = process.env.HOST_ADDR;
 
 const tokenService = require("../service/tokenService");
