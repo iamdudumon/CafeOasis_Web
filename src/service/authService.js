@@ -15,15 +15,28 @@ const RandomToken = require("../repository/RandomToken");
 const { generateRandomToken } = require("../utils/tokenUtil");
 
 const dynamicPool = new DynamicPool(8);
+const allowedSignupRoles = (process.env.ALLOWED_SIGNUP_ROLES || "customer")
+	.split(",")
+	.map((role) => role.trim())
+	.filter(Boolean);
+const fallbackSignupRole = allowedSignupRoles[0] || "customer";
 
-async function hashPasswordInWorker(password, salt) {
+function resolveSignupRole(requestedRole) {
+	if (!requestedRole) return fallbackSignupRole;
+	return allowedSignupRoles.includes(requestedRole)
+		? requestedRole
+		: fallbackSignupRole;
+}
+
+async function hashPasswordInWorker(password) {
 	return dynamicPool.exec({
 		task: (params) => {
 			const bcrypt = require("bcrypt");
-			const [password, salt] = params;
+			const [password] = params;
+			const salt = bcrypt.genSaltSync(10);
 			return bcrypt.hashSync(password, salt);
 		},
-		param: [password, salt],
+		param: [password],
 	});
 }
 
@@ -39,8 +52,6 @@ async function comparePasswordInWorker(password, user_password) {
 }
 
 const authService = {
-	salt: bcrypt.genSaltSync(10),
-
 	async authenticate(userType, email, password) {
 		let user;
 
@@ -63,10 +74,11 @@ const authService = {
 		if (!(await tokenService.isVerifiedEmail(email, "signup")))
 			throw new Error("Email not verified");
 
-		const hashed_password = await hashPasswordInWorker(password, this.salt);
+		const hashed_password = await hashPasswordInWorker(password);
+		const normalizedUserType = resolveSignupRole(userType);
 
 		try {
-			if (userType === "employee")
+			if (normalizedUserType === "employee")
 				await Employee.save({
 					email,
 					password: hashed_password,
@@ -148,7 +160,7 @@ const authService = {
 	async changePassword(userType, email, password) {
 		if (!(await tokenService.isVerifiedEmail(email, "passwd-reset")))
 			throw new Error("Email not verified");
-		const hashed_password = await hashPasswordInWorker(password, this.salt);
+		const hashed_password = await hashPasswordInWorker(password);
 
 		// Todo: password 정책 설정
 		// if (userType == "employee")	// employee 비밀번호 변경 로직 필요
