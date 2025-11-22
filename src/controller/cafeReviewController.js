@@ -4,14 +4,14 @@ const cafeReviewController = {
 	getCafeReviewsByCafeId: async (req, res) => {
 		const cafe_id = req.params.cafe_id;
 		const pageNum = req.query.page_num;
+		const pageSize = Number(req.query.page_size) || 20;
 
 		const reviews = await cafeReviewService.findReviewsByCafeId(
 			cafe_id,
-			pageNum
+			pageNum,
+			pageSize
 		);
-		if (reviews.length == 0) return res.sendStatus(404);
-
-		res.status(200).json(reviews);
+		return res.status(200).json(reviews);
 	},
 
 	patchCafeReviewLikeCnt: async (req, res) => {

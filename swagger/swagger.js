@@ -1,5 +1,3 @@
-const dotenv = require("dotenv");
-dotenv.config();
 const HOST_ADDR = process.env.HOST_ADDR;
 
 // swagger/swagger.js

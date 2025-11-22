@@ -23,6 +23,10 @@ const cafeService = {
 		return await Cafe.findBookmarksByEmail(email);
 	},
 
+	async countCustomerBookmarks(email) {
+		return await Cafe.countBookmarksByEmail(email);
+	},
+
 	async findNearbyCafes(lat, lng, radius) {
 		return await Cafe.findNearbyByCoordinates(lat, lng, radius);
 	},

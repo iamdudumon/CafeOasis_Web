@@ -35,4 +35,16 @@ router.get(
 	userController.getMyLikedReviews
 );
 
+router.get(
+	"/me/recommendations",
+	authMiddleware.authSession,
+	userController.getMyRecommendations
+);
+
+router.get(
+	"/me/summary",
+	authMiddleware.authSession,
+	userController.getMySummary
+);
+
 module.exports = router;

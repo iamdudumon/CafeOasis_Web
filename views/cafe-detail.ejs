@@ -8,182 +8,308 @@
 			href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
 			rel="stylesheet"
 		/>
+		<script
+			type="text/javascript"
+			src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=7odgj6uwsa"
+		></script>
 		<style>
 			.star-rating {
 				display: inline-flex;
-				flex-direction: row-reverse; /* 별이 오른쪽부터 채워지도록 */
-				justify-content: center;
-				gap: 0.5rem;
-				font-size: 2rem;
-				unicode-bidi: bidi-override; /* 별 순서를 역전시켜, 왼쪽부터 채워지게 함 */
+				flex-direction: row-reverse;
+				gap: 0.35rem;
+				font-size: 1.75rem;
 			}
-
 			.star-rating input[type="radio"] {
 				display: none;
 			}
-
 			.star-rating label {
 				cursor: pointer;
-				color: #ddd; /* 기본 별 색상 */
+				color: #d1d5db;
 				transition: color 0.2s;
 			}
-
 			.star-rating label:before {
-				content: "\2605"; /* 유니코드 별 아이콘 */
+				content: "★";
 			}
-
-			.star-rating input[type="radio"]:checked ~ label {
-				color: #3490dc; /* 선택된 별은 파란색 */
-			}
-
+			.star-rating input[type="radio"]:checked ~ label,
 			.star-rating label:hover,
 			.star-rating label:hover ~ label {
-				color: #3490dc; /* 마우스 호버 시 파란색 */
-			}
-
-			/* 즐겨찾기 버튼 활성화 */
-			#bookmarkButton {
-				color: #a8a8a8; /* 기본 상태: 어두운 회색 */
+				color: #f59e0b;
 			}
 			#bookmarkButton.bookmarked {
-				color: #fbbf24; /* 활성화 상태: 밝은 노란색 */
-			}
-			#bookmarkButton:hover {
-				transform: scale(1.1); /* 호버 시 확대 */
-				color: #ffd60a; /* 호버 시 더 밝은 노란색 */
+				color: #fcd34d;
 			}
 		</style>
 	</head>
-	<body class="bg-gray-100 flex flex-col min-h-screen">
+	<body
+		class="bg-gradient-to-b from-slate-100 via-white to-white flex flex-col min-h-screen"
+	>
 		<%- include('cafe-header.ejs') %>
 
-		<main class="container mx-auto p-4">
-			<div class="flex flex-col items-center space-y-6">
-				<!-- Cafe Detail Section -->
-				<section class="w-full md:w-9/10 px-2">
-					<div class="bg-white p-6 rounded-lg shadow-lg">
-						<div class="relative flex justify-center">
-							<img
-								src="<%= cafe.image_link %>"
-								alt="<%= cafe.cafe_name %> Image"
-								class="rounded-lg mb-4 w-full md:w-1/2"
-							/>
-							<!-- 즐겨찾기 버튼 -->
-							<button
-								id="bookmarkButton"
-								class="absolute top-2 right-2 text-yellow-400 hover:text-yellow-500 focus:outline-none transition duration-150"
-								onclick="toggleBookmark('<%= cafe._id %>')"
-								aria-label="즐겨찾기"
+		<main class="flex-grow max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+			<div class="grid gap-6 lg:grid-cols-12">
+				<section
+					class="lg:col-span-5 bg-white rounded-3xl shadow-lg border border-white/70 overflow-hidden flex flex-col"
+				>
+					<div class="relative w-full h-72 md:h-80">
+						<img
+							src="<%= cafe.image_link %>"
+							alt="<%= cafe.cafe_name %>"
+							class="absolute inset-0 w-full h-full object-cover"
+						/>
+						<button
+							id="bookmarkButton"
+							onclick="toggleBookmark('<%= cafe._id %>')"
+							class="absolute top-5 right-5 w-12 h-12 rounded-full bg-white shadow flex items-center justify-center text-gray-400 hover:text-amber-500 transition"
+							aria-label="즐겨찾기"
+						>
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								viewBox="0 0 24 24"
+								class="w-6 h-6 fill-current"
 							>
-								<svg
-									xmlns="http://www.w3.org/2000/svg"
-									fill="currentColor"
-									viewBox="0 0 24 24"
-									class="w-8 h-8"
-								>
-									<path
-										d="M12 2c-.37 0-.72.18-.92.48l-2.94 5.5-6.06.88c-.39.06-.7.34-.82.72-.12.37-.03.77.23 1.04l4.39 4.28-1.04 6.05c-.07.39.1.79.43 1.02.33.23.76.26 1.12.08L12 18.84l5.43 2.86c.36.18.79.15 1.12-.08.33-.23.5-.63.43-1.02l-1.04-6.05 4.39-4.28c.26-.27.35-.67.23-1.04-.12-.37-.43-.66-.82-.72l-6.06-.88-2.94-5.5A1.11 1.11 0 0012 2z"
-									/>
-								</svg>
-							</button>
-						</div>
-
-						<%- include('cafe-map.ejs') %>
-						<div class="text-center">
-							<h1 class="text-3xl font-bold mb-4"><%= cafe.cafe_name %></h1>
-						</div>
+								<path
+									d="M12 2.248c-.448 0-.836.262-1.016.664L8.29 7.828l-5.474.796c-.43.063-.79.36-.92.774-.133.414-.02.87.29 1.176l3.957 3.861-.934 5.45c-.073.428.102.861.45 1.115.347.254.81.288 1.19.085L12 18.896l4.15 2.189c.38.201.842.168 1.19-.085.347-.254.522-.687.45-1.115l-.934-5.45 3.957-3.861c.31-.307.423-.762.29-1.176-.132-.414-.49-.711-.92-.774l-5.474-.796-2.694-4.916A1.13 1.13 0 0012 2.248z"
+								/>
+							</svg>
+						</button>
+					</div>
+					<div class="p-6 space-y-4">
 						<input type="hidden" id="cafe_id" value="<%= cafe._id %>" />
-						<p><strong>주소:</strong> <%= cafe.address %></p>
-						<p><strong>전화번호:</strong> <%= cafe.phone_number %></p>
-						<p><strong>영업 시간:</strong> <%= cafe.business_hours %></p>
-
-						<div class="bg-gray-100 p-4 rounded-lg shadow mt-6">
-							<p class="mb-2"><%= cafe.description %></p>
+						<p class="text-xs uppercase tracking-[0.3em] text-amber-400">
+							Cafe
+						</p>
+						<h1 class="text-3xl font-semibold text-gray-900">
+							<%= cafe.cafe_name %>
+						</h1>
+						<div class="space-y-2 text-sm text-gray-600">
+							<p><span class="text-gray-400">주소</span> <%= cafe.address %></p>
+							<p>
+								<span class="text-gray-400">전화</span> <%= cafe.phone_number ||
+								"제공하지 않음" %>
+							</p>
+							<p>
+								<span class="text-gray-400">영업 시간</span> <%=
+								cafe.business_hours || "제공하지 않음" %>
+							</p>
+							<p>
+								<span class="text-gray-400">평점</span> ☆ <%= cafe.starring ||
+								"-" %>
+							</p>
 						</div>
+						<div
+							class="rounded-2xl bg-gray-50 border border-gray-100 p-4 text-gray-600 leading-relaxed min-h-[100px]"
+						>
+							<%= cafe.description || "카페 소개가 준비 중입니다." %>
+						</div>
+						<button
+							type="button"
+							onclick="openMapModal()"
+							class="w-full rounded-2xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 px-4 py-3 hover:border-amber-400 hover:text-amber-600 transition"
+							data-lat="<%= cafe.latitude %>"
+							data-lng="<%= cafe.longitude %>"
+							data-name="<%= cafe.cafe_name %>"
+							data-site="<%= cafe.connection_site %>"
+							id="mapTrigger"
+						>
+							지도에서 위치 확인하기
+						</button>
 					</div>
 				</section>
 
-				<!-- Reviews Section -->
-				<section class="w-full md:w-9/10 px-2">
-					<div class="bg-white p-6 rounded-lg shadow-lg">
-						<!-- Review writing section -->
-						<div class="p-6 bg-white rounded-lg shadow-lg">
-							<h3 class="text-xl font-semibold mb-4 text-center">
-								리뷰 작성하기
-							</h3>
-							<div class="mb-4">
-								<textarea
-									id="content"
-									rows="4"
-									class="shadow appearance-none border border-gray-300 rounded-lg w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-150 ease-in-out"
-									placeholder="리뷰를 입력하세요..."
-								></textarea>
+				<section
+					class="lg:col-span-7 bg-white rounded-3xl shadow-lg border border-white/70 p-6 flex flex-col gap-6"
+				>
+					<div class="space-y-2 text-center">
+						<p class="text-xs uppercase tracking-[0.4em] text-amber-400">
+							Review
+						</p>
+						<h2 class="text-2xl font-semibold text-gray-900">리뷰 작성하기</h2>
+						<p class="text-sm text-gray-500">특별했던 순간을 공유해 주세요.</p>
+					</div>
+					<div class="space-y-4">
+						<textarea
+							id="content"
+							rows="4"
+							class="w-full rounded-2xl border border-gray-200 px-4 py-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-amber-400"
+							placeholder="카페 분위기, 추천 메뉴 등을 자유롭게 남겨보세요."
+						></textarea>
+						<div class="flex flex-col items-center gap-2">
+							<span class="text-sm font-semibold text-gray-500">평점 선택</span>
+							<div class="star-rating">
+								<input
+									type="radio"
+									id="star5"
+									name="starring"
+									value="5"
+								/><label for="star5"></label>
+								<input
+									type="radio"
+									id="star4"
+									name="starring"
+									value="4"
+								/><label for="star4"></label>
+								<input
+									type="radio"
+									id="star3"
+									name="starring"
+									value="3"
+								/><label for="star3"></label>
+								<input
+									type="radio"
+									id="star2"
+									name="starring"
+									value="2"
+								/><label for="star2"></label>
+								<input
+									type="radio"
+									id="star1"
+									name="starring"
+									value="1"
+								/><label for="star1"></label>
 							</div>
-
-							<div class="mb-4 text-center">
-								<label class="block text-gray-700 text-sm font-bold mb-2">
-									평점
-								</label>
-								<div class="star-rating">
-									<input type="radio" id="star5" name="starring" value="5" />
-									<label for="star5"></label>
-									<input type="radio" id="star4" name="starring" value="4" />
-									<label for="star4"></label>
-									<input type="radio" id="star3" name="starring" value="3" />
-									<label for="star3"></label>
-									<input type="radio" id="star2" name="starring" value="2" />
-									<label for="star2"></label>
-									<input type="radio" id="star1" name="starring" value="1" />
-									<label for="star1"></label>
-								</div>
+						</div>
+						<div class="flex justify-center">
+							<button
+								type="button"
+								class="px-6 py-3 rounded-full bg-gray-900 text-white text-sm font-semibold hover:bg-gray-800 transition"
+								onclick="submitCafeReview()"
+							>
+								리뷰 제출
+							</button>
+						</div>
+					</div>
+					<div class="space-y-4 border-t border-gray-100 pt-4">
+						<div class="flex items-center justify-between">
+							<div>
+								<p class="text-xs uppercase tracking-[0.4em] text-amber-400">
+									Community
+								</p>
+								<h2 class="text-2xl font-semibold text-gray-900">카페 리뷰</h2>
 							</div>
-
-							<div class="flex justify-center mt-4">
+							<div class="flex items-center gap-2 text-sm text-gray-500">
 								<button
-									type="submit"
-									class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 transition duration-150 ease-in-out"
-									onclick="submitCafeReview()"
+									id="prevPage"
+									class="px-3 py-2 rounded-full border border-gray-200 hover:border-gray-400 disabled:opacity-40 disabled:cursor-not-allowed"
+									onclick="updatePagination(-1)"
 								>
-									리뷰 제출
+									이전
+								</button>
+								<span
+									id="currentPage"
+									class="text-sm font-semibold text-gray-700"
+									>1</span
+								>
+								<button
+									id="nextPage"
+									class="px-3 py-2 rounded-full border border-gray-200 hover:border-gray-400 disabled:opacity-40 disabled:cursor-not-allowed"
+									onclick="updatePagination(1)"
+								>
+									다음
 								</button>
 							</div>
 						</div>
-						<!-- Cafe reviews -->
-						<h2 class="text-2xl font-semibold mt-6 mb-4 text-center">
-							카페 리뷰
-						</h2>
 						<div
 							id="reviewsContainer"
-							class="reviews h-96 overflow-y-auto pr-2 space-y-4"
+							class="space-y-3 max-h-[520px] overflow-y-auto pr-2"
 						>
-							<!-- Reviews will be dynamically inserted here -->
-						</div>
-						<div class="pagination flex justify-center items-center mt-4">
-							<button
-								id="prevPage"
-								class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-l"
-								onclick="updatePagination(-1)"
-							>
-								이전
-							</button>
-							<span
-								id="currentPage"
-								class="bg-gray-200 text-gray-700 font-bold py-2 px-4"
-							>
-								1
-							</span>
-							<button
-								id="nextPage"
-								class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-r"
-								onclick="updatePagination(1)"
-							>
-								다음
-							</button>
+							<!-- Reviews -->
 						</div>
 					</div>
 				</section>
 			</div>
 		</main>
+
+		<div
+			id="mapModalBackdrop"
+			class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50"
+		>
+			<div
+				class="bg-white rounded-3xl shadow-2xl border border-white/80 w-full max-w-3xl"
+			>
+				<div
+					class="flex items-center justify-between px-6 py-4 border-b border-gray-100"
+				>
+					<h3 class="text-lg font-semibold text-gray-800">카페 위치</h3>
+					<button
+						onclick="closeMapModal()"
+						class="text-gray-400 hover:text-gray-600 text-2xl"
+					>
+						&times;
+					</button>
+				</div>
+				<div class="p-6">
+					<div
+						class="rounded-2xl border border-gray-100 overflow-hidden"
+						style="height: 360px"
+					>
+						<div id="modalMap" class="w-full h-full"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<script>
+			const mapModal = document.getElementById("mapModalBackdrop");
+			const mapTrigger = document.getElementById("mapTrigger");
+			let modalMapInstance = null;
+			let modalMarker = null;
+			let previewMapInstance = null;
+
+			function openMapModal() {
+				mapModal.classList.remove("hidden");
+				mapModal.classList.add("flex");
+
+				const lat = parseFloat(mapTrigger.dataset.lat);
+				const lng = parseFloat(mapTrigger.dataset.lng);
+				const name = mapTrigger.dataset.name;
+				const site = mapTrigger.dataset.site;
+				const position = new naver.maps.LatLng(lat, lng);
+
+				if (!modalMapInstance) {
+					modalMapInstance = new naver.maps.Map("modalMap", {
+						center: position,
+						zoom: 15,
+					});
+					modalMarker = new naver.maps.Marker({
+						position,
+						map: modalMapInstance,
+					});
+
+					const infowindow = new naver.maps.InfoWindow({
+						content: `<a href="${site}" target="_blank">${name}</a>`,
+					});
+					infowindow.open(modalMapInstance, modalMarker);
+					naver.maps.Event.trigger(modalMapInstance, "resize");
+				} else {
+					naver.maps.Event.trigger(modalMapInstance, "resize");
+					modalMapInstance.setCenter(position);
+					if (modalMarker) modalMarker.setPosition(position);
+				}
+			}
+
+			function closeMapModal() {
+				mapModal.classList.add("hidden");
+				mapModal.classList.remove("flex");
+			}
+
+			document.addEventListener("DOMContentLoaded", () => {
+				const lat = parseFloat(mapTrigger.dataset.lat);
+				const lng = parseFloat(mapTrigger.dataset.lng);
+				const position = new naver.maps.LatLng(lat, lng);
+				if (!previewMapInstance && document.getElementById("previewMap")) {
+					previewMapInstance = new naver.maps.Map("previewMap", {
+						center: position,
+						zoom: 14,
+						draggable: false,
+						scrollWheel: false,
+					});
+					new naver.maps.Marker({
+						position,
+						map: previewMapInstance,
+					});
+				}
+			});
+		</script>
 
 		<%- include('cafe-footer.ejs') %>
 		<script src="/js/cafe-detail.js"></script>

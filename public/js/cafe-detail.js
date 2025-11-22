@@ -2,6 +2,10 @@ const container = document.getElementById("reviewsContainer");
 const cafeId = document.getElementById("cafe_id").value;
 const favoriteButton = document.getElementById("bookmarkButton");
 
+const REVIEWS_PER_PAGE = 5;
+let currentPage = 0;
+let hasMore = true;
+
 function searchCafes() {
 	const targetElement = document.getElementById("search-target");
 	const target = targetElement.value || null;
@@ -11,16 +15,7 @@ function searchCafes() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-	fetch(`/cafes/reviews/${cafeId}?page_num=0`)
-		.then((response) => {
-			if (!response.ok) throw new Error(`Servier error(${response.status})`);
-
-			return response.json();
-		})
-		.then((reviews) => {
-			updateReviewsHTML(reviews);
-		})
-		.catch((error) => console.error("Fetching error:", error));
+	loadReviews(0);
 
 	// 즐겨찾기 상태 요청
 	fetch(`/users/me/cafe-bookmarks/${cafeId}`, {
@@ -40,54 +35,76 @@ document.addEventListener("DOMContentLoaded", () => {
 		.catch((error) => console.error("Fetching error:", error));
 });
 
+function loadReviews(pageNum) {
+	fetch(
+		`/cafes/reviews/${cafeId}?page_num=${pageNum}&page_size=${REVIEWS_PER_PAGE}`
+	)
+		.then((response) => {
+			if (!response.ok) throw new Error(`Server error(${response.status})`);
+			return response.json();
+		})
+		.then((reviews) => {
+			if (pageNum > 0 && reviews.length === 0) {
+				hasMore = false;
+				updatePagingButtons();
+				return;
+			}
+			currentPage = pageNum;
+			hasMore = reviews.length === REVIEWS_PER_PAGE;
+			updateReviewsHTML(reviews);
+			document.getElementById("currentPage").innerText = pageNum + 1;
+			updatePagingButtons();
+		})
+		.catch((error) => console.error("Fetching error:", error));
+}
+
 function updateReviewsHTML(reviews) {
-	container.innerHTML = ""; // 기존 내용을 지웁니다.
+	container.innerHTML = "";
 
 	if (reviews.length > 0) {
 		reviews.forEach((review, idx) => {
 			const reviewElement = document.createElement("div");
-
 			reviewElement.id = `reviewdiv_${idx}`;
 			reviewElement.className =
-				"relative bg-white p-4 rounded-lg shadow-md mb-4";
+				"relative bg-gray-50 border border-gray-100 rounded-2xl p-4 space-y-2";
 			reviewElement.innerHTML = `
-						<div class="flex items-center space-x-4">
-								<input type="hidden" id="review_${idx}" value="${review._id}" />
-								<div class="text-sm font-semibold">${review.reviewer}</div>
-								<div class="text-gray-500 text-xs">${new Date(
-									review.date
-								).toLocaleDateString()}</div>
-								<button class="absolute top-2 right-2 focus:outline-none" onclick="removeReview(${idx})">
-										❌
-								</button>
-						</div>
-						<p class="text-gray-700 mt-2">${review.content}</p>
-						<div class="flex items-center mt-2">
-								${Array(Number(review.starring)).fill("&#9733;").join("")}${Array(
-				5 - review.starring
-			)
-				.fill("&#9734;")
-				.join("")}
-								<span class="text-gray-500 text-xs">(평점: ${review.starring}/5)</span>
-								<div class="absolute bottom-2 right-2 flex items-center justify-end text-blue-500 hover:text-blue-600 text-xs mt-2">
-								<button class="focus:outline-none" onclick="increaseLikeCnt(${idx})">
-										좋아요
-								</button>
-								<p id="like_${idx}" class="ml-2">(${review.likes})</p>
-						</div>
-						</div>
+				<div class="flex items-center justify-between">
+					<div class="text-sm font-semibold text-gray-800">${review.reviewer}</div>
+					<div class="text-gray-400 text-xs">${new Date(
+						review.date
+					).toLocaleDateString()}</div>
+				</div>
+				<p class="text-gray-700 text-sm">${review.content}</p>
+				<div class="flex items-center justify-between text-xs text-gray-500">
+					<div>
+						${"★".repeat(review.starring)}${"☆".repeat(5 - review.starring)}
+						<span class="ml-1">(평점: ${review.starring}/5)</span>
+					</div>
+					<div class="flex items-center gap-3">
+						<button class="text-blue-500 hover:text-blue-600" onclick="increaseLikeCnt(${idx}, '${
+				review._id
+			}')">
+							좋아요
+						</button>
+						<span id="like_${idx}">(${review.likes})</span>
+						<button class="text-red-400 hover:text-red-500" onclick="removeReview(${idx}, '${
+				review._id
+			}')">
+							삭제
+						</button>
+					</div>
+				</div>
 			`;
 
 			container.appendChild(reviewElement);
 		});
 	} else {
 		container.innerHTML =
-			'<div class="text-center text-gray-500">아직 리뷰가 없습니다.</div>';
+			'<div class="text-center text-gray-500 text-sm">아직 리뷰가 없습니다.</div>';
 	}
 }
 
-function increaseLikeCnt(idx) {
-	const reviewId = document.getElementById(`review_${idx}`).value;
+function increaseLikeCnt(idx, reviewId) {
 	const likeTag = document.getElementById(`like_${idx}`);
 
 	fetch(`/cafes/reviews/${reviewId}/likes`, {
@@ -133,17 +150,13 @@ async function submitCafeReview() {
 		});
 
 		if (!response.ok) throw new Error("리뷰 등록 실패, 서버측 error");
-		// 새로고침
-		location.reload(true);
+		loadReviews(0);
 	} catch (err) {
 		console.log(err);
 	}
 }
 
-function removeReview(idx) {
-	const reviewDiv = document.getElementById(`reviewdiv_${idx}`);
-	const reviewId = document.getElementById(`review_${idx}`).value;
-
+function removeReview(idx, reviewId) {
 	fetch(`/cafes/${cafeId}/reviews/${reviewId}`, {
 		method: "DELETE",
 		headers: {
@@ -156,7 +169,7 @@ function removeReview(idx) {
 				throw new Error(`Servier error(${response.status})`);
 			}
 
-			container.removeChild(reviewDiv);
+			loadReviews(currentPage);
 		})
 		.catch((error) => {
 			console.error("Fetching error:", error);
@@ -164,29 +177,22 @@ function removeReview(idx) {
 }
 
 function updatePagination(direction) {
-	const currentPageNum = document.getElementById("currentPage");
-	const nextPageNum =
-		Number(currentPageNum.textContent) + Number(direction) - 1;
+	const nextPageNum = currentPage + Number(direction);
+	if (nextPageNum < 0) return;
+	if (direction > 0 && !hasMore) return;
+	loadReviews(nextPageNum);
+}
 
-	if (nextPageNum > 0) {
-		fetch(`/cafes/reviews/${cafeId}?page_num=${nextPageNum}`)
-			.then((response) => {
-				if (!response.ok) throw new Error(`Server error(${response.status})`);
-
-				return response.json();
-			})
-			.then((reviews) => {
-				updateReviewsHTML(reviews);
-				currentPageNum.innerText = nextPageNum;
-			})
-			.catch((error) => console.error("Fetching error:", error));
-	}
+function updatePagingButtons() {
+	const prevBtn = document.getElementById("prevPage");
+	const nextBtn = document.getElementById("nextPage");
+	if (prevBtn) prevBtn.disabled = currentPage === 0;
+	if (nextBtn) nextBtn.disabled = !hasMore;
 }
 
 function toggleBookmark(cafeId) {
 	const isBookmarked = favoriteButton.classList.contains("bookmarked");
 
-	// 즐겨찾기 상태 변경 요청
 	fetch(`/users/me/cafe-bookmarks/${cafeId}`, {
 		method: "PUT",
 		headers: {

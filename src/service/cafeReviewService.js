@@ -3,17 +3,19 @@ const Cafe = require("../repository/Cafe");
 const CafeCache = require("../repository/CafeCache");
 
 const cafeReviewService = {
-	async findReviewsByCafeId(cafe_id, pageNum) {
+	async findReviewsByCafeId(cafe_id, pageNum, pageSize = 20) {
 		try {
 			const reviews = await CafeReview.findCafeReviewsByCafeId(
 				cafe_id,
-				pageNum
+				pageNum,
+				pageSize
 			);
 			return reviews;
 		} catch {
 			throw new Error("Invalid Error");
 		}
 	},
+
 	async registerCafeReview(cafeId, reviewer, content, starring) {
 		if (!starring || starring < 0 || starring > 5 || !content)
 			throw new Error("Invalid input value");
@@ -22,6 +24,7 @@ const cafeReviewService = {
 
 		await CafeReview.insertCafeReview(cafeId, reviewer, content, starring);
 	},
+
 	async removeCafeReview(cafeId, reviewId, email) {
 		const result = await CafeReview.removeCafeReview(cafeId, reviewId, email);
 
@@ -29,6 +32,7 @@ const cafeReviewService = {
 			throw new Error("You don't have permissions on that review");
 		}
 	},
+
 	async addLikeToReview(reviewId, email) {
 		try {
 			const result = await CafeReview.updateReviewLike(reviewId, email, 1);
@@ -38,6 +42,7 @@ const cafeReviewService = {
 			throw new Error("email or review_id that does not exist");
 		}
 	},
+
 	async findCustomerMyReviews(email) {
 		try {
 			return await CafeReview.findReviewsByReviewerEmail(email);
@@ -45,6 +50,11 @@ const cafeReviewService = {
 			throw new Error("Invalid Error");
 		}
 	},
+
+	async countCustomerReviews(email) {
+		return CafeReview.countReviewsByReviewer(email);
+	},
+
 	async findCustomerMyLikedReviews(email, pageNum) {
 		try {
 			const reviews = await CafeReview.findReviewsByLikedEmail(
@@ -74,7 +84,7 @@ const cafeReviewService = {
 					map[cafe._id.toString()] = cafe;
 					return map;
 				}, cachedMap);
-					await CafeCache.saveAll(missingIds, cafes);
+				await CafeCache.saveAll(missingIds, cafes);
 			} else cafeMap = cachedMap;
 
 			return reviews.map((review) => {
@@ -92,6 +102,10 @@ const cafeReviewService = {
 			console.error(err);
 			throw new Error("Invalid Error");
 		}
+	},
+
+	async countCustomerLikedReviews(email) {
+		return CafeReview.countLikedReviewsByEmail(email);
 	},
 };
 
