@@ -1,17 +1,19 @@
-const cafeContainer = document.getElementById("cafe-container");
-const targetElement = document.getElementById("search-target");
+const cafeContainer = document.getElementById("cafe-list");
+const searchInput = document.getElementById("search-target");
+const nearSection = document.getElementById("nearbySection");
+const mapSection = document.getElementById("mapSection");
+const listSection = document.getElementById("listSection");
+const layoutWrapper = document.getElementById("layoutWrapper");
 const params = new URLSearchParams(window.location.search);
 
 let currentPage = 0;
 let isLoading = false;
 let hasMore = true;
-let target;
 
 function searchCafes(pageNum = 0) {
-	// (검색어 input 요소가 있을 경우 값을 가져옵니다)
-	targetElement.value = targetElement.value || params.get("target");
-	const target = targetElement.value || null;
-	if (!target) return;
+	const query = searchInput?.value || params.get("target");
+	if (!query) return;
+	applyLayoutByQuery(query);
 
 	if (pageNum === 0) {
 		cafeContainer.innerHTML = "";
@@ -21,7 +23,7 @@ function searchCafes(pageNum = 0) {
 	isLoading = true;
 
 	fetch(
-		`/cafes/search?target=${encodeURIComponent(target)}&page_num=${pageNum}`,
+		`/cafes/search?target=${encodeURIComponent(query)}&page_num=${pageNum}`,
 		{
 			method: "GET",
 			headers: {
@@ -36,10 +38,10 @@ function searchCafes(pageNum = 0) {
 		.then((res) => {
 			const cafes = res.data.cafes;
 
-			window.history.pushState(
+			window.history.replaceState(
 				{},
 				"",
-				`/cafes?target=${encodeURIComponent(target)}`
+				`/cafes?target=${encodeURIComponent(query)}`
 			);
 
 			// 만약 불러온 데이터가 없으면 더 이상 로드할 데이터가 없음 처리
@@ -54,43 +56,43 @@ function searchCafes(pageNum = 0) {
 
 			cafes.forEach((cafe) => {
 				cafeContainer.innerHTML += `
-					<div class="bg-white p-4 rounded-lg shadow mb-6">
-						<div class="flex flex-col md:flex-row items-center md:items-start space-x-0 md:space-x-4">
-						<!-- 이미지 -->
-						<div class="md:w-1/5">
-							<img
-								src="${cafe.image_link}"
-								alt="Cafe Image"
-								class="rounded-lg mb-4 md:mb-0 h-40 object-cover"
-							/>
-						</div>
-						<!-- 일반 정보 -->
-						<div class="flex-1 md:w-2/4 text-center md:text-left space-y-4">
-							<a href="/cafes/${cafe._id}">
-							<h2 class="text-xl font-bold font-sans text-gray-800">
-								${cafe.cafe_name}
-							</h2>
-							</a>
-							<p class="font-sans text-gray-600">
-							<strong>네이버 평점:</strong> ${cafe.starring ? cafe.starring : 0}
-							</p>
-							<p class="font-sans text-gray-600">
-							<strong>전화번호:</strong> ${
-								cafe.phone_number ? cafe.phone_number : "제공하지 않음"
-							}
-							</p>
-							<p class="font-sans text-gray-600">
-							<strong>주소:</strong> ${cafe.address}
-							</p>
-							<p class="font-sans text-gray-600">
-							<strong>영업 시간:</strong> ${
-								cafe.business_hours ? cafe.business_hours : "제공하지 않음"
-							}
-							</p>
-						</div>
-						</div>
-					</div>
-        		`;
+          <article class="rounded-2xl border border-gray-100 p-4 shadow-sm hover:shadow-lg transition bg-white/90">
+            <div class="flex flex-col md:flex-row gap-4">
+              <div class="md:w-40 h-32 bg-gray-100 rounded-2xl overflow-hidden flex-shrink-0">
+                <img src="${cafe.image_link || "/oasis_logo.png"}" alt="${
+					cafe.cafe_name
+				}" class="w-full h-full object-cover" />
+              </div>
+              <div class="flex-1 space-y-2">
+                <div class="flex items-center justify-between gap-3 flex-wrap">
+                  <a href="/cafes/${
+										cafe._id
+									}" class="text-xl font-semibold text-gray-900 hover:text-amber-600">
+                    ${cafe.cafe_name}
+                  </a>
+                  <span class="inline-flex items-center gap-1 text-sm font-semibold text-amber-600 bg-amber-50 px-3 py-1 rounded-full">
+                    ★ ${
+											typeof cafe.starring === "number"
+												? cafe.starring.toFixed(1)
+												: "0.0"
+										}
+                  </span>
+                </div>
+                <p class="text-sm text-gray-500">${
+									cafe.address || "주소 정보가 없습니다."
+								}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-gray-600">
+                  <p><span class="text-gray-400">전화</span> ${
+										cafe.phone_number || "제공하지 않음"
+									}</p>
+                  <p><span class="text-gray-400">영업 시간</span> ${
+										cafe.business_hours || "제공하지 않음"
+									}</p>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
 			});
 		})
 		.catch((error) => console.error("Fetching error:", error))
@@ -100,14 +102,61 @@ function searchCafes(pageNum = 0) {
 }
 
 searchCafes(0);
-cafeContainer.addEventListener("scroll", () => {
-	if (
-		hasMore &&
-		!isLoading &&
-		cafeContainer.scrollTop + cafeContainer.clientHeight >=
-			cafeContainer.scrollHeight - 200
-	) {
-		currentPage++;
-		searchCafes(currentPage);
+if (cafeContainer) {
+	cafeContainer.addEventListener("scroll", () => {
+		if (
+			hasMore &&
+			!isLoading &&
+			cafeContainer.scrollTop + cafeContainer.clientHeight >=
+				cafeContainer.scrollHeight - 200
+		) {
+			currentPage++;
+			searchCafes(currentPage);
+		}
+	});
+}
+
+if (searchInput) {
+	searchInput.addEventListener("keypress", (event) => {
+		if (event.key === "Enter") {
+			event.preventDefault();
+			currentPage = 0;
+			searchCafes(0);
+		}
+	});
+	searchInput.addEventListener("input", (event) => {
+		if (!event.target.value) {
+			params.delete("target");
+			applyLayoutByQuery("");
+		}
+	});
+}
+
+function applyLayoutByQuery(forcedQuery) {
+	const query = forcedQuery ?? searchInput?.value ?? params.get("target");
+	const hasTarget = Boolean(query);
+
+	if (hasTarget) {
+		nearSection?.classList.add("hidden");
+		mapSection?.classList.add("hidden");
+		layoutWrapper?.classList.remove("lg:flex-row");
+		layoutWrapper?.classList.add("lg:flex-col");
+		listSection?.classList.add("w-full");
+		listSection?.classList.remove("hidden");
+	} else {
+		nearSection?.classList.remove("hidden");
+		mapSection?.classList.remove("hidden");
+		layoutWrapper?.classList.remove("lg:flex-col");
+		layoutWrapper?.classList.add("lg:flex-row");
+		listSection?.classList.remove("w-full");
+		listSection?.classList.add("hidden");
 	}
-});
+}
+
+applyLayoutByQuery();
+
+const initialTarget = params.get("target");
+if (initialTarget && searchInput) {
+	searchInput.value = initialTarget;
+	searchCafes(0);
+}

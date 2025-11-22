@@ -3,11 +3,12 @@ const Cafe = require("../repository/Cafe");
 const CafeCache = require("../repository/CafeCache");
 
 const cafeReviewService = {
-	async findReviewsByCafeId(cafe_id, pageNum) {
+	async findReviewsByCafeId(cafe_id, pageNum, pageSize = 20) {
 		try {
 			const reviews = await CafeReview.findCafeReviewsByCafeId(
 				cafe_id,
-				pageNum
+				pageNum,
+				pageSize
 			);
 			return reviews;
 		} catch {
